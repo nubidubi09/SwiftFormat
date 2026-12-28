@@ -67,7 +67,8 @@ public extension FormatRule {
                     }
                 case .operator("<", .infix):
                     chevronIndex = index
-                case _ where formatter.hasLowerPrecedenceThanAnd(at: index), .keyword("try"):
+                case _ where formatter.hasLowerPrecedenceThanAnd(at: index) || formatter.isUnsafeExpression(at: index),
+                     .keyword("try"):
                     index = formatter.index(of: .delimiter(","), after: index) ?? endIndex
                 case .startOfScope:
                     index = formatter.endOfScope(at: index) ?? endIndex

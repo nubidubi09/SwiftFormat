@@ -166,6 +166,33 @@ final class AndOperatorTests: XCTestCase {
         testFormatting(for: input, rule: .andOperator)
     }
 
+    func testNoReplaceAndInUnsafeExpression() {
+        let input = """
+        if unsafe foo.pointee && bar.pointee {}
+        """
+        testFormatting(for: input, rule: .andOperator)
+    }
+
+    func testReplaceAndInConditionAfterUnsafeExpression() {
+        let input = """
+        if unsafe foo.pointee && bar.pointee, baz && quux {}
+        """
+        let output = """
+        if unsafe foo.pointee && bar.pointee, baz, quux {}
+        """
+        testFormatting(for: input, output, rule: .andOperator)
+    }
+
+    func testReplaceAndAfterVariableNamedUnsafe() {
+        let input = """
+        if unsafe && foo {}
+        """
+        let output = """
+        if unsafe, foo {}
+        """
+        testFormatting(for: input, output, rule: .andOperator)
+    }
+
     func testNoReplaceAndInTernaryCondition() {
         let input = """
         if foo && bar ? baz : quux {}

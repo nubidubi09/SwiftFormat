@@ -21,7 +21,9 @@ public extension FormatRule {
             default:
                 return
             }
-            guard var endIndex = formatter.index(of: .startOfScope("{"), after: i) else {
+            guard var endIndex = formatter.index(of: .startOfScope("{"), after: i),
+                  formatter.tokens[i ..< endIndex].contains(.operator("&&", .infix))
+            else {
                 return
             }
             if formatter.options.swiftVersion < "5.3", formatter.isInResultBuilder(at: i) {
@@ -31,7 +33,7 @@ public extension FormatRule {
             var chevronIndex: Int?
             outer: while index < endIndex {
                 switch formatter.tokens[index] {
-                case .operator("&&", .infix):
+                case .operator("&&", .infix) where formatter.isEnabled(at: index):
                     let endOfGroup = formatter.index(of: .delimiter(","), after: index) ?? endIndex
                     if formatter.conditionHasLowerPrecedenceThanAnd(in: index + 1 ..< endOfGroup) {
                         index = endOfGroup
